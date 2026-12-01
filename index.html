@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gym Linkin Code · Plataforma Oficial (Demo Interactiva)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090a0d;
+      --surface: #12151b;
+      --surface-2: #181c24;
+      --surface-3: #202631;
+      --border: #262d3a;
+      --lime: #a3e635;
+      --lime-bright: #bef264;
+      --lime-dark: #65a30d;
+      --cyan: #38bdf8;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --gold: #facc15;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Barlow Condensed', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 10, 13, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #161a22, #0b0d10);
+      border: 1.5px solid rgba(163, 230, 53, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(163, 230, 53, 0.15);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-logo .c-part { color: var(--cyan); }
+    .brand-logo .g-part { color: var(--lime); }
+
+    .brand-text strong {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-top: 3px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .nav-btn.active {
+      background: var(--lime);
+      color: #090a0d;
+      box-shadow: 0 4px 16px rgba(163, 230, 53, 0.28);
+    }
+
+    .demo-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+
+    .demo-tag:hover {
+      border-color: var(--lime);
+      color: var(--ink);
+    }
+
+    .demo-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .view-section {
+      display: none;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      animation: fadeUp 0.28s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* BANNER CONTEXTUAL DE MÓDULO */
+    .module-context {
+      background: linear-gradient(90deg, rgba(163, 230, 53, 0.09), rgba(56, 189, 248, 0.05));
+      border: 1px solid rgba(163, 230, 53, 0.25);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .module-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(163, 230, 53, 0.14);
+      color: var(--lime);
+      border: 1px solid rgba(163, 230, 53, 0.3);
+    }
+
+    /* BOTONES */
+    .btn-primary {
+      background: var(--lime);
+      color: #090a0d;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13.5px;
+      padding: 12px 20px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--lime-bright);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: rgba(24, 28, 36, 0.85);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 12px 20px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(8px);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--lime);
+      background: var(--surface-3);
+    }
+
+    /* =========================================================
+       SECCIÓN 1: INICIO (HERO CON IMAGEN DE GIMNASIO MODERNO)
+    ========================================================= */
+    .hero-gym {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 48px 40px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      margin-bottom: 36px;
+      overflow: hidden;
+      background-color: #0d1016;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      opacity: 0.34;
+      z-index: 0;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, rgba(9, 10, 13, 0.94) 38%, rgba(9, 10, 13, 0.65) 100%);
+      z-index: 1;
+    }
+
+    .hero-gym > div {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(163, 230, 53, 0.15);
+      border: 1px solid rgba(163, 230, 53, 0.4);
+      color: var(--lime);
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .hero-gym h1 {
+      font-size: clamp(2.6rem, 5vw, 4.2rem);
+      font-weight: 900;
+      line-height: 0.98;
+      margin-bottom: 16px;
+    }
+
+    .hero-gym h1 span {
+      color: var(--lime);
+      display: block;
+    }
+
+    .hero-gym p {
+      color: #cbd5e1;
+      font-size: 15.5px;
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .hours-card {
+      background: rgba(12, 15, 20, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .hours-card h3 {
+      font-size: 22px;
+      color: var(--lime);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hour-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13.5px;
+    }
+
+    .hour-row:last-of-type { border-bottom: none; }
+    .hour-row strong { color: var(--ink); font-weight: 700; }
+
+    .location-pill {
+      margin-top: 16px;
+      background: rgba(24, 28, 36, 0.9);
+      border: 1px solid rgba(163, 230, 53, 0.28);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .section-head h2 span { color: var(--lime); }
+    .section-head p { color: var(--muted); font-size: 14px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 42px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(163, 230, 53, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(163, 230, 53, 0.12);
+      color: var(--lime);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 { font-size: 21px; margin-bottom: 6px; }
+    .feature-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* FILTROS Y GRILLA DE CLASES CON IMÁGENES */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .filter-chip.active, .filter-chip:hover {
+      background: rgba(163, 230, 53, 0.15);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .classes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .class-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(163, 230, 53, 0.45);
+    }
+
+    .class-media {
+      position: relative;
+      height: 175px;
+      width: 100%;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .class-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .class-card:hover .class-media img {
+      transform: scale(1.05);
+    }
+
+    .class-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,10,13,0.15) 0%, rgba(18,21,27,0.92) 100%);
+    }
+
+    .class-media-badges {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .disc-tag {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(9, 10, 13, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(163, 230, 53, 0.45);
+      color: var(--lime);
+    }
+
+    .disc-tag.combat {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: var(--cyan);
+    }
+
+    .loc-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(9, 10, 13, 0.78);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .class-body {
+      padding: 16px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 14px;
+    }
+
+    .class-body h3 {
+      font-size: 23px;
+      line-height: 1.1;
+    }
+
+    .class-meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .class-meta span strong { color: var(--ink); }
+
+    .reserve-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .reserve-btn:hover {
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    .reserve-btn.reserved {
+      background: rgba(163, 230, 53, 0.16);
+      border-color: var(--lime);
+      color: var(--lime);
+    }
+
+    /* =========================================================
+       AVATARES REALES (CLIENTES, RANKING, PROFES Y ADMIN)
+    ========================================================= */
+    .avatar-img {
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid rgba(163, 230, 53, 0.55);
+      background: var(--surface-3);
+      flex-shrink: 0;
+    }
+
+    .avatar-lg {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 12px;
+      display: block;
+      box-shadow: 0 0 22px rgba(163, 230, 53, 0.22);
+    }
+
+    .avatar-md {
+      width: 44px;
+      height: 44px;
+    }
+
+    .avatar-sm {
+      width: 34px;
+      height: 34px;
+      border-width: 1.5px;
+    }
+
+    /* =========================================================
+       SECCIÓN 2: SOCIO (PERFIL, RUTINA Y MURO COMPARTIDO)
+    ========================================================= */
+    .socio-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr 350px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .profile-header {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .profile-header h3 { font-size: 24px; }
+    .profile-header p { font-size: 12.5px; color: var(--lime); font-weight: 700; }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .mini-stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      color: var(--lime);
+      line-height: 1.1;
+    }
+
+    .mini-stat span { font-size: 11px; color: var(--muted); }
+
+    .coach-mini-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      font-size: 12px;
+    }
+
+    .enrolled-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .enrolled-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .enrolled-item span {
+      color: var(--lime);
+      font-weight: 700;
+      font-size: 11px;
+    }
+
+    /* RUTINA INTERACTIVA */
+    .routine-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .routine-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .routine-tab.active {
+      background: var(--lime);
+      color: #090a0d;
+      border-color: var(--lime);
+    }
+
+    .progress-wrap {
+      background: var(--surface-2);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--lime-dark), var(--lime));
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+
+    .exercise-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .exercise-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .exercise-item:hover { border-color: rgba(163, 230, 53, 0.4); }
+
+    .exercise-item.done {
+      border-color: rgba(163, 230, 53, 0.45);
+      background: rgba(163, 230, 53, 0.06);
+    }
+
+    .exercise-item.done .ex-name {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--lime);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: #090a0d;
+      flex-shrink: 0;
+    }
+
+    .exercise-item.done .check-box { background: var(--lime); }
+
+    /* MURO DE SOCIOS */
+    .wall-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .wall-form input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .wall-form input:focus {
+      outline: none;
+      border-color: var(--lime);
+    }
+
+    .wall-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .wall-post {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .wall-post-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+
+    .wall-user-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .wall-post-head strong { color: var(--ink); display: block; line-height: 1.2; }
+    .wall-post-head span { color: var(--muted); font-size: 11px; }
+
+    .wall-post p {
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+
+    .routine-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.1);
+      padding: 3px 9px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+
+    .clap-btn {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .clap-btn:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* =========================================================
+       SECCIÓN 3: PUNTOS Y RANKING
+    ========================================================= */
+    .ranking-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .period-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .period-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .period-btn.active { background: var(--lime); color: #090a0d; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .kpi-card span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .kpi-card strong {
+      display: block;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--lime);
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    .ranking-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .podium {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .podium-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .podium-card.first {
+      border-color: rgba(250, 204, 21, 0.5);
+      background: linear-gradient(180deg, rgba(250, 204, 21, 0.1), var(--surface-2));
+    }
+
+    .podium-card.you { border-color: rgba(163, 230, 53, 0.55); }
+
+    .podium-avatar-wrap {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 8px;
+    }
+
+    .podium-avatar-wrap img {
+      width: 56px;
+      height: 56px;
+    }
+
+    .medal-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -6px;
+      font-size: 18px;
+    }
+
+    .podium-card h4 { font-size: 14.5px; font-weight: 800; }
+
+    .podium-card .pts {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--lime);
+      margin-top: 4px;
+    }
+
+    .podium-card small { color: var(--muted); font-size: 11.5px; }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .rank-table th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rank-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rank-table tr.highlight-row { background: rgba(163, 230, 53, 0.08); }
+
+    .rank-user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rules-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .rule-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .rule-item strong { color: var(--lime); font-weight: 800; }
+
+    /* =========================================================
+       SECCIÓN 4: COMUNIDAD (MOTIVAR, CONECTAR Y ENTRENAR + ADMIN)
+    ========================================================= */
+    .admin-composer {
+      background: var(--surface);
+      border: 1px dashed rgba(163, 230, 53, 0.45);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 24px;
+      display: none;
+    }
+
+    .admin-composer.open { display: block; }
+
+    .composer-grid {
+      display: grid;
+      grid-template-columns: 180px 1fr 1.4fr auto;
+      gap: 10px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    .composer-grid select,
+    .composer-grid input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .community-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .announcement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .announce-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--lime);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .announce-card.promo { border-left-color: var(--cyan); }
+    .announce-card.event { border-left-color: var(--gold); }
+
+    .announce-author-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .announce-author-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .announce-author-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .announce-author-info span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .announce-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.1);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .announce-card.promo .announce-badge {
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .announce-card.event .announce-badge {
+      color: var(--gold);
+      background: rgba(250, 204, 21, 0.1);
+    }
+
+    .announce-card h4 { font-size: 20px; margin-bottom: 6px; }
+    .announce-card p { font-size: 13.5px; color: #cbd5e1; }
+
+    .benefit-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+
+    .benefit-card h4 { font-size: 19px; color: var(--lime); margin-bottom: 4px; }
+    .benefit-card p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+    .coupon-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    .coupon-code {
+      font-family: monospace;
+      font-weight: 800;
+      color: var(--lime);
+      letter-spacing: 0.08em;
+    }
+
+    .event-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-top: 12px;
+    }
+
+    .event-box h4 { font-size: 19px; margin-bottom: 4px; }
+    .event-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+
+    .event-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* FOOTER CON CONTACTO OFICIAL DE LINKINCODE */
+    .footer {
+      border-top: 1px solid var(--border);
+      background: #07080a;
+      padding: 32px 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand strong {
+      color: var(--lime);
+      font-size: 14px;
+    }
+
+    .footer-contacts {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-contacts a,
+    .footer-contacts span {
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 12.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-contacts a:hover {
+      color: var(--lime);
+    }
+
+    @media (max-width: 980px) {
+      .hero-gym,
+      .socio-layout,
+      .ranking-grid,
+      .community-grid {
+        grid-template-columns: 1fr;
+      }
+      .composer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN PRINCIPAL -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="switchTab('inicio')">
+        <div class="brand-logo">
+          <span class="c-part">L</span><span class="g-part">C</span>
+        </div>
+        <div class="brand-text">
+          <strong>GYM LINKIN CODE</strong>
+          <span>Tu lugar para entrenar</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Secciones de la plataforma">
+        <button class="nav-btn active" data-tab="inicio" onclick="switchTab('inicio')">
+          <span>🏠</span> Inicio
+        </button>
+        <button class="nav-btn" data-tab="socio" onclick="switchTab('socio')">
+          <span>💪</span> Socio
+        </button>
+        <button class="nav-btn" data-tab="ranking" onclick="switchTab('ranking')">
+          <span>🏆</span> Puntos y Ranking
+        </button>
+        <button class="nav-btn" data-tab="comunidad" onclick="switchTab('comunidad')">
+          <span>🤝</span> Comunidad
+        </button>
+      </nav>
+
+      <a class="demo-tag" href="https://www.linkincode.com" target="_blank" rel="noopener">
+        <span class="demo-dot"></span>
+        Demo · LinkinCode
+      </a>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       1. INICIO (LANDING PAGE CON FOTO DE GIMNASIO + GRILLA)
+  ========================================================= -->
+  <main id="tab-inicio" class="view-section active">
+    <div class="module-context">
+      <div>
+        <span class="module-pill">Módulo 1 · Web Oficial (Landing)</span>
+        <span style="margin-left: 8px; color: var(--muted);">Presentación institucional del gimnasio, horarios corridos, comodidades y grilla de clases en <strong style="color: var(--ink);">Buenos Aires · Capital Federal</strong>.</span>
+      </div>
+      <button class="btn-outline" style="padding: 7px 13px; font-size: 12px;" onclick="switchTab('socio')">Siguiente: Portal de Socio →</button>
+    </div>
+
+    <section class="hero-gym">
+      <img
+        class="hero-bg-img"
+        src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=1400&q=80"
+        alt="Instalaciones modernas de Gym Linkin Code"
+      />
+      <div class="hero-overlay"></div>
+
+      <div>
+        <div class="hero-eyebrow">📍 Buenos Aires 1234 · Capital Federal, Buenos Aires</div>
+        <h1>
+          COMENZÁ AHORA
+          <span>EL CAMBIO</span>
+        </h1>
+        <p>
+          Musculación con instructores incluidos todo el día, clases de Funcional incluidas en tu pase y deportes de combate junto a Linkin Combat. Entrená, superate y sentí el cambio en un espacio pensado para vos.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="document.getElementById('grilla-clases').scrollIntoView({behavior: 'smooth'})">
+            📅 Ver Grilla de Clases
+          </button>
+          <button class="btn-outline" onclick="switchTab('socio')">
+            👤 Ingresar como Socio
+          </button>
+        </div>
+      </div>
+
+      <div class="hours-card">
+        <h3>🕒 Horarios y Contacto</h3>
+        <div class="hour-row">
+          <span>Lunes a Viernes</span>
+          <strong>06:00 a 00:00 hs</strong>
+        </div>
+        <div class="hour-row">
+          <span>Sábados y Feriados</span>
+          <strong>09:00 a 21:00 hs</strong>
+        </div>
+        <div class="hour-row">
+          <span>WhatsApp Directo</span>
+          <strong>+54 9 11 7144-9296</strong>
+        </div>
+        <div class="location-pill">
+          <span>📍</span>
+          <div>
+            <strong>Buenos Aires · Capital Federal</strong> (Buenos Aires 1234)<br>
+            <small style="color: var(--muted);">contacto@linkincode.com · www.linkincode.com</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <div>
+        <h2>Todo lo que necesitás <span>para entrenar</span></h2>
+        <p>Comodidades e infraestructura pensadas para que entrenes antes o después del trabajo.</p>
+      </div>
+    </div>
+
+    <section class="features-grid">
+      <div class="feature-card">
+        <div class="icon-badge">🏋️</div>
+        <h3>Musculación Pase Libre</h3>
+        <p>Equipamiento completo y seguimiento de instructores incluidos durante toda la jornada.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon-badge">⚡</div>
+        <h3>Clases de Funcional</h3>
+        <p>Sesiones dinámicas incluidas en tu pase con turnos de mañana, tarde y sábados.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon-badge">🥊</div>
+        <h3>Linkin Combat</h3>
+        <p>Kick Boxing, Kick Boxing Infantil y Boxeo con profesores especializados.</p>
+      </div>
+      <div class="feature-card">
+        <div class="icon-badge">🚿</div>
+        <h3>Duchas y Comedor</h3>
+        <p>Vestuarios equipados y espacio de comedor para que vuelvas a tu rutina como nuevo.</p>
+      </div>
+    </section>
+
+    <div id="grilla-clases" class="section-head">
+      <div>
+        <h2>Grilla de <span>Clases y Horarios</span></h2>
+        <p>Filtrá por disciplina y reservá tu lugar de forma rápida.</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-chip active" data-filter="all" onclick="filterClasses('all', this)">Todas</button>
+        <button class="filter-chip" data-filter="musculacion" onclick="filterClasses('musculacion', this)">Musculación</button>
+        <button class="filter-chip" data-filter="funcional" onclick="filterClasses('funcional', this)">Funcional</button>
+        <button class="filter-chip" data-filter="kickboxing" onclick="filterClasses('kickboxing', this)">Kick Boxing</button>
+        <button class="filter-chip" data-filter="boxeo" onclick="filterClasses('boxeo', this)">Boxeo</button>
+      </div>
+    </div>
+
+    <section class="classes-grid" id="classesGrid"></section>
+  </main>
+
+  <!-- =========================================================
+       2. SOCIO (PERFIL CON FOTO, RUTINA Y MURO COMPARTIDO)
+  ========================================================= -->
+  <main id="tab-socio" class="view-section">
+    <div class="module-context">
+      <div>
+        <span class="module-pill">Módulo 2 · Base de Datos & Socios</span>
+        <span style="margin-left: 8px; color: var(--muted);">Cada alumno ingresa con su cuenta, sigue su <strong style="color: var(--ink);">rutina personalizada</strong>, ve sus clases y comparte avances en el muro.</span>
+      </div>
+      <button class="btn-outline" style="padding: 7px 13px; font-size: 12px;" onclick="switchTab('ranking')">Siguiente: Puntos y Ranking →</button>
+    </div>
+
+    <div class="socio-layout">
+      <!-- PERFIL DEL SOCIO (MUJER) -->
+      <aside class="panel-box">
+        <div class="profile-header">
+          <img
+            class="avatar-img avatar-lg"
+            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=240&q=80"
+            alt="Valentina Morales"
+          />
+          <h3>Valentina Morales</h3>
+          <p>Socio Activo #0418 · Pase Libre</p>
+        </div>
+
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <strong>1.250</strong>
+            <span>Puntos del mes</span>
+          </div>
+          <div class="mini-stat">
+            <strong>18</strong>
+            <span>Clases asistidas</span>
+          </div>
+        </div>
+
+        <div class="coach-mini-card">
+          <img
+            class="avatar-img avatar-sm"
+            src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=150&q=80"
+            alt="Profe Lucas Navarro"
+          />
+          <div>
+            <strong style="color: var(--ink); display: block;">Profe Lucas Navarro</strong>
+            <span style="color: var(--muted); font-size: 11px;">Instructor asignado · Sede Capital Federal</span>
+          </div>
+        </div>
+
+        <h4 style="font-size: 17px; margin-bottom: 10px; color: var(--lime);">Mis Clases Anotadas</h4>
+        <div class="enrolled-list">
+          <div class="enrolled-item">
+            <div>
+              <strong>Funcional Nocturno</strong><br>
+              <small style="color: var(--muted);">Mar y Jue · 20:00 hs</small>
+            </div>
+            <span>Confirmada</span>
+          </div>
+          <div class="enrolled-item">
+            <div>
+              <strong>Musculación Sala</strong><br>
+              <small style="color: var(--muted);">Lun, Mié y Vie · 18:30 hs</small>
+            </div>
+            <span>Pase Libre</span>
+          </div>
+          <div class="enrolled-item">
+            <div>
+              <strong>Kick Boxing Combat</strong><br>
+              <small style="color: var(--muted);">Viernes · 20:00 hs</small>
+            </div>
+            <span>Confirmada</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RUTINA PERSONALIZADA INTERACTIVA -->
+      <section class="panel-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <div>
+            <h2 style="font-size: 28px;">Mi Rutina <span>Asignada</span></h2>
+            <p style="font-size: 13px; color: var(--muted);">Marcá cada ejercicio completado durante tu entrenamiento en sala.</p>
+          </div>
+          <span class="module-pill" id="routineProgressLabel">50% completado</span>
+        </div>
+
+        <div class="routine-tabs">
+          <button class="routine-tab active" onclick="selectRoutineDay(0, this)">Día 1 · Tren Inferior</button>
+          <button class="routine-tab" onclick="selectRoutineDay(1, this)">Día 2 · Tren Superior</button>
+          <button class="routine-tab" onclick="selectRoutineDay(2, this)">Día 3 · Funcional & Core</button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="routineProgressBar"></div>
+        </div>
+
+        <div class="exercise-list" id="exerciseList"></div>
+      </section>
+
+      <!-- MURO DE SOCIOS & RUTINAS COMPARTIDAS -->
+      <section class="panel-box">
+        <h2 style="font-size: 26px;">Muro de <span>Socios</span></h2>
+        <p style="font-size: 12.5px; color: var(--muted);">Compartí tu rutina del día o motivá a tus compañeros.</p>
+
+        <div class="wall-form">
+          <input type="text" id="wallInput" placeholder="Ej: ¡Tremenda rutina de piernas hoy en el gym! 💪" />
+          <button class="btn-primary" style="justify-content: center; padding: 9px;" onclick="publishWallPost()">
+            Publicar en el Muro
+          </button>
+        </div>
+
+        <div class="wall-feed" id="wallFeed"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       3. PUNTOS Y RANKING (GAMIFICACIÓN MENSUAL Y ANUAL)
+  ========================================================= -->
+  <main id="tab-ranking" class="view-section">
+    <div class="module-context">
+      <div>
+        <span class="module-pill">Módulo 3 · Fidelización y Asistencia</span>
+        <span style="margin-left: 8px; color: var(--muted);">Por cada clase o ingreso al gym, el socio suma puntos automáticamente en el <strong style="color: var(--ink);">ranking mensual y anual</strong>.</span>
+      </div>
+      <button class="btn-outline" style="padding: 7px 13px; font-size: 12px;" onclick="switchTab('comunidad')">Siguiente: Comunidad y Admin →</button>
+    </div>
+
+    <div class="ranking-header-bar">
+      <div>
+        <h2 style="font-size: 34px;">Ranking de <span>Constancia Linkin</span></h2>
+        <p style="font-size: 14px; color: var(--muted);">Premiamos el compromiso y la asistencia de nuestros socios en Capital Federal.</p>
+      </div>
+
+      <div class="period-toggle">
+        <button class="period-btn active" id="btnMensual" onclick="setRankingPeriod('mensual')">Ranking Mensual</button>
+        <button class="period-btn" id="btnAnual" onclick="setRankingPeriod('anual')">Ranking Anual</button>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-card">
+        <span>Tu Posición Actual</span>
+        <strong id="kpiRank">#2</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Puntos Acumulados</span>
+        <strong id="kpiPoints">1.250 pts</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Asistencias Registradas</span>
+        <strong id="kpiClasses">18 clases</strong>
+      </div>
+      <div class="kpi-card">
+        <span>Para alcanzar el #1</span>
+        <strong id="kpiGap">130 pts</strong>
+      </div>
+    </div>
+
+    <div class="ranking-grid">
+      <section class="panel-box">
+        <h3 style="font-size: 24px; margin-bottom: 14px;">Podio Destacado</h3>
+        <div class="podium" id="podiumContainer"></div>
+
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th>Pos.</th>
+              <th>Socio</th>
+              <th>Disciplina Principal</th>
+              <th>Asistencias</th>
+              <th>Puntos</th>
+            </tr>
+          </thead>
+          <tbody id="rankTableBody"></tbody>
+        </table>
+      </section>
+
+      <aside class="panel-box">
+        <h3 style="font-size: 24px; color: var(--lime);">¿Cómo sumás puntos?</h3>
+        <p style="font-size: 13px; color: var(--muted);">Sistema automático conectado al ingreso y reserva de clases.</p>
+
+        <div class="rules-list">
+          <div class="rule-item">
+            <span>Asistencia a clase grupal</span>
+            <strong>+50 pts</strong>
+          </div>
+          <div class="rule-item">
+            <span>Check-in sala de musculación</span>
+            <strong>+30 pts</strong>
+          </div>
+          <div class="rule-item">
+            <span>Racha perfecta (4 días/semana)</span>
+            <strong>+100 pts</strong>
+          </div>
+          <div class="rule-item">
+            <span>Compartir rutina en el muro</span>
+            <strong>+25 pts</strong>
+          </div>
+        </div>
+
+        <h3 style="font-size: 22px; margin-top: 22px; color: var(--cyan);">Reconocimientos del Mes</h3>
+        <div class="rules-list">
+          <div class="rule-item">
+            <span>🥇 Puesto #1</span>
+            <strong>Remera Linkin Code + Pase Invitado</strong>
+          </div>
+          <div class="rule-item">
+            <span>🥈 Puesto #2</span>
+            <strong>Shaker Oficial + Suplementación</strong>
+          </div>
+          <div class="rule-item">
+            <span>🥉 Puesto #3</span>
+            <strong>Invitación Amigo por 1 Semana</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- =========================================================
+       4. COMUNIDAD (MENSAJES CON FOTOS DE PROFES Y ADMIN)
+  ========================================================= -->
+  <main id="tab-comunidad" class="view-section">
+    <div class="module-context">
+      <div>
+        <span class="module-pill">Módulo 4 · Comunicación y Pertenencia</span>
+        <span style="margin-left: 8px; color: var(--muted);">Espacio donde <strong style="color: var(--ink);">administradores y profesores</strong> envían mensajes motivacionales, beneficios y eventos con su perfil.</span>
+      </div>
+      <button class="btn-primary" style="padding: 8px 14px; font-size: 12.5px;" onclick="toggleAdminComposer()">
+        ✍️ Simular Panel Admin / Profe
+      </button>
+    </div>
+
+    <!-- SIMULADOR DE ENVÍO DE MENSAJE DE ADMIN O PROFE -->
+    <section class="admin-composer" id="adminComposer">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h3 style="font-size: 22px; color: var(--lime);">Panel Emisor · Enviar Mensaje a la Comunidad</h3>
+        <span style="font-size: 12px; color: var(--muted);">Demo en vivo para administradores y profesores</span>
+      </div>
+      <div class="composer-grid">
+        <select id="adminType">
+          <option value="motivacion">💬 Motivación Profe</option>
+          <option value="promo">🏷️ Beneficio / Convenio</option>
+          <option value="evento">🔥 Evento del Gym</option>
+        </select>
+        <select id="adminSenderSelect">
+          <option value="lucas">Profe Lucas Navarro (Sala)</option>
+          <option value="admin">Administración · Gym Linkin Code</option>
+          <option value="combate">Profe Martín · Linkin Combat</option>
+        </select>
+        <input type="text" id="adminMessage" placeholder="Escribí un mensaje motivacional, aviso o evento para los socios..." />
+        <button class="btn-primary" onclick="postAdminAnnouncement()">Publicar Aviso</button>
+      </div>
+    </section>
+
+    <div class="community-grid">
+      <!-- MENSAJES DE PROFES Y ADMINISTRACIÓN -->
+      <section class="panel-box">
+        <h2 style="font-size: 28px;">Mensajes de <span>Profes y Administración</span></h2>
+        <p style="font-size: 13px; color: var(--muted);">Comunicación cercana y directa para mantener la motivación del equipo.</p>
+
+        <div class="announcement-list" id="announcementList"></div>
+      </section>
+
+      <!-- CONVENIOS Y EVENTOS -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <section class="panel-box">
+          <h3 style="font-size: 24px; color: var(--cyan);">Convenios y Beneficios</h3>
+          <p style="font-size: 12.5px; color: var(--muted);">Ventajas exclusivas por ser socio activo de Gym Linkin Code.</p>
+
+          <div class="benefit-card">
+            <h4>🥗 Viandas Saludables Buenos Aires</h4>
+            <p>Beneficio exclusivo en planes semanales de comida fit presentando tu credencial digital.</p>
+            <div class="coupon-row">
+              <span>Código de socio:</span>
+              <span class="coupon-code">LINKIN-FIT</span>
+            </div>
+          </div>
+
+          <div class="benefit-card">
+            <h4>👟 Indumentaria Deportiva Capital</h4>
+            <p>Descuento especial en calzado e indumentaria de entrenamiento para alumnos del gym.</p>
+            <div class="coupon-row">
+              <span>Código de socio:</span>
+              <span class="coupon-code">LINKIN2026</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-box">
+          <h3 style="font-size: 24px; color: var(--gold);">Próximos Eventos y Desafíos</h3>
+          <p style="font-size: 12.5px; color: var(--muted);">Sumate a las actividades especiales de la comunidad.</p>
+
+          <div class="event-box">
+            <h4>🔥 Sábado de Funcional Extremo + Desayuno</h4>
+            <p>Sábado 09:30 hs · Clase especial en equipo seguida de desayuno saludable en nuestro comedor.</p>
+            <div class="event-footer">
+              <span id="evCount1" style="color: var(--lime); font-weight: 700;">28 socios anotados</span>
+              <button class="reserve-btn" style="width: auto; padding: 6px 12px;" onclick="toggleEventJoin(1, this)">¡Me sumo!</button>
+            </div>
+          </div>
+
+          <div class="event-box">
+            <h4>🥊 Exhibición & Sparring Linkin Combat</h4>
+            <p>Viernes 21:00 hs · Jornada abierta de entrenamiento compartido y técnica de combate.</p>
+            <div class="event-footer">
+              <span id="evCount2" style="color: var(--cyan); font-weight: 700;">19 socios anotados</span>
+              <button class="reserve-btn" style="width: auto; padding: 6px 12px;" onclick="toggleEventJoin(2, this)">¡Me sumo!</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER CON DATOS OFICIALES DE LINKINCODE -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>GYM LINKIN CODE</strong> · Buenos Aires 1234, Capital Federal, Buenos Aires<br>
+        <small>Prototipo interactivo con datos de ejemplo desarrollado por <strong>LinkinCode</strong> · Argentina · Trabajo 100% remoto</small>
+      </div>
+
+      <div class="footer-contacts">
+        <a href="mailto:contacto@linkincode.com">✉️ contacto@linkincode.com</a>
+        <a href="https://wa.me/5491171449296" target="_blank" rel="noopener">📱 +54 9 11 7144-9296</a>
+        <span>📍 Buenos Aires, Capital Federal</span>
+        <a href="https://www.linkincode.com" target="_blank" rel="noopener">🌐 www.linkincode.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // BANCO DE FOTOS LIBRES DE COPYRIGHT (UNSPLASH)
+    const PHOTOS = {
+      // Disciplinas
+      musculacion: 'https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?auto=format&fit=crop&w=800&q=80',
+      funcional: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80',
+      kickboxing: 'https://images.unsplash.com/photo-1555597673-b21d5c935865?auto=format&fit=crop&w=800&q=80',
+      boxeo: 'https://images.unsplash.com/photo-1549719386-74dfcbf7dbed?auto=format&fit=crop&w=800&q=80',
+
+      // Clientes Mujeres
+      valentina: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=240&q=80',
+      camila: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=240&q=80',
+      sofia: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80',
+
+      // Clientes Hombres
+      lucas: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=240&q=80',
+      martin: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=240&q=80',
+      facundo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=240&q=80',
+
+      // Profesores y Administración
+      profeLucas: 'https://images.unsplash.com/photo-1567013127542-490d757e51fc?auto=format&fit=crop&w=240&q=80',
+      adminLinkin: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=240&q=80',
+      profeCombate: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=240&q=80'
+    };
+
+    // NAVEGACIÓN ENTRE SECCIONES
+    function switchTab(tabName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById('tab-' + tabName).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabName}"]`).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // SECCIÓN 1: GRILLA DE CLASES CON FOTOS POR DISCIPLINA
+    // =========================================================
+    const classesData = [
+      {
+        id: 1,
+        category: 'musculacion',
+        badge: 'Musculación',
+        isCombat: false,
+        image: PHOTOS.musculacion,
+        title: 'Sala de Musculación · Pase Libre',
+        days: 'Lunes a Viernes',
+        time: '06:00 a 00:00 hs (Sáb 09:00 a 21:00 hs)',
+        coach: 'Aparatos + Instructores incluidos todo el día'
+      },
+      {
+        id: 2,
+        category: 'funcional',
+        badge: 'Funcional',
+        isCombat: false,
+        image: PHOTOS.funcional,
+        title: 'Clases de Funcional · Turno Mañana',
+        days: 'Lunes, Miércoles y Viernes',
+        time: '09:00 hs (y Sábados 09:00 hs)',
+        coach: 'Entrenamiento grupal incluido en la cuota'
+      },
+      {
+        id: 3,
+        category: 'funcional',
+        badge: 'Funcional',
+        isCombat: false,
+        image: PHOTOS.funcional,
+        title: 'Clases de Funcional · Turno Noche',
+        days: 'Martes y Jueves',
+        time: '20:00 hs',
+        coach: 'Entrenamiento grupal incluido en la cuota'
+      },
+      {
+        id: 4,
+        category: 'kickboxing',
+        badge: 'Kick Boxing · Combat',
+        isCombat: true,
+        image: PHOTOS.kickboxing,
+        title: 'Kick Boxing Adultos & Infantil',
+        days: 'Lunes a Viernes',
+        time: 'Adultos 16, 19, 20 y 21 hs · Infantil Mar/Jue 18 hs',
+        coach: 'Staff Linkin Combat'
+      },
+      {
+        id: 5,
+        category: 'boxeo',
+        badge: 'Boxeo · Combat',
+        isCombat: true,
+        image: PHOTOS.boxeo,
+        title: 'Boxeo Técnico y Recreativo',
+        days: 'Lunes a Viernes',
+        time: '12:00 hs · 17:00 hs · 22:00 hs',
+        coach: 'Staff Linkin Combat'
+      }
+    ];
+
+    const reservedIds = new Set([3]);
+    let currentClassFilter = 'all';
+
+    function renderClasses(filter = 'all') {
+      currentClassFilter = filter;
+      const grid = document.getElementById('classesGrid');
+      const filtered = filter === 'all' ? classesData : classesData.filter(c => c.category === filter);
+
+      grid.innerHTML = filtered.map(c => {
+        const isRes = reservedIds.has(c.id);
+        return `
+          <article class="class-card">
+            <div class="class-media">
+              <img src="${c.image}" alt="${c.title}" loading="lazy" />
+              <div class="class-media-badges">
+                <span class="disc-tag ${c.isCombat ? 'combat' : ''}">${c.badge}</span>
+                <span class="loc-chip">Capital Federal</span>
+              </div>
+            </div>
+            <div class="class-body">
+              <div>
+                <h3>${c.title}</h3>
+                <div class="class-meta">
+                  <span>📅 <strong>Días:</strong> ${c.days}</span>
+                  <span>⏰ <strong>Horario:</strong> ${c.time}</span>
+                  <span>🏅 <strong>Modalidad:</strong> ${c.coach}</span>
+                </div>
+              </div>
+              <button class="reserve-btn ${isRes ? 'reserved' : ''}" onclick="toggleReserve(${c.id})">
+                ${isRes ? 'Lugar reservado ✓' : 'Reservar mi lugar'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterClasses(cat, btn) {
+      document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderClasses(cat);
+    }
+
+    function toggleReserve(id) {
+      if (reservedIds.has(id)) {
+        reservedIds.delete(id);
+      } else {
+        reservedIds.add(id);
+      }
+      renderClasses(currentClassFilter);
+    }
+
+    // =========================================================
+    // SECCIÓN 2: RUTINA Y MURO DE SOCIOS CON FOTOS
+    // =========================================================
+    const routinesByDay = [
+      [
+        { name: 'Sentadilla Libre con Barra', sets: '4 series × 10 reps · Descanso 90s', done: true },
+        { name: 'Prensa Inclinada 45°', sets: '4 series × 12 reps · Descanso 60s', done: true },
+        { name: 'Peso Muerto Rumano con Mancuernas', sets: '3 series × 12 reps · Descanso 75s', done: false },
+        { name: 'Sillón de Cuádriceps + Gemelos', sets: '3 series × 15 reps · Super-serie', done: false }
+      ],
+      [
+        { name: 'Press Plano con Mancuernas', sets: '4 series × 10 reps · Descanso 90s', done: true },
+        { name: 'Jalón al Pecho en Polea Alta', sets: '4 series × 12 reps · Descanso 60s', done: false },
+        { name: 'Vuelos Laterales + Press Hombros', sets: '3 series × 12 reps · Descanso 60s', done: false },
+        { name: 'Fondos en Paralelas + Curl Bíceps', sets: '3 series × 12 reps · Super-serie', done: false }
+      ],
+      [
+        { name: 'Circuito Kettlebell Swing + Burpees', sets: '4 rondas × 40s trabajo / 20s pausa', done: true },
+        { name: 'Remo TRX + Flexiones Explosivas', sets: '4 rondas × 12 reps', done: true },
+        { name: 'Plancha Abdominal con Desplazamiento', sets: '3 series × 45 segundos', done: true },
+        { name: 'Sprints en Bici / Cinta Final', sets: '8 intervalos × 20s alta intensidad', done: false }
+      ]
+    ];
+
+    let currentDay = 0;
+
+    function selectRoutineDay(dayIdx, btn) {
+      currentDay = dayIdx;
+      document.querySelectorAll('.routine-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRoutine();
+    }
+
+    function renderRoutine() {
+      const list = routinesByDay[currentDay];
+      const doneCount = list.filter(e => e.done).length;
+      const pct = Math.round((doneCount / list.length) * 100);
+
+      document.getElementById('routineProgressBar').style.width = pct + '%';
+      document.getElementById('routineProgressLabel').textContent = pct + '% completado';
+
+      document.getElementById('exerciseList').innerHTML = list.map((ex, i) => `
+        <div class="exercise-item ${ex.done ? 'done' : ''}" onclick="toggleExercise(${i})">
+          <div>
+            <div class="ex-name" style="font-weight: 700; font-size: 14px;">${ex.name}</div>
+            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${ex.sets}</div>
+          </div>
+          <div class="check-box">${ex.done ? '✓' : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function toggleExercise(idx) {
+      routinesByDay[currentDay][idx].done = !routinesByDay[currentDay][idx].done;
+      renderRoutine();
+    }
+
+    const wallPosts = [
+      {
+        author: 'Lucas Díaz',
+        avatar: PHOTOS.lucas,
+        time: 'Hace 25 min',
+        tag: 'Rutina · Espalda & Bíceps',
+        text: 'Cerrando el turno de las 19hs en la sede de Capital Federal. ¡Cada semana subiendo un poco más de peso con la guía de los profes!',
+        claps: 14
+      },
+      {
+        author: 'Camila Herrera',
+        avatar: PHOTOS.camila,
+        time: 'Hace 2 horas',
+        tag: 'Clase · Funcional 09:00 hs',
+        text: 'Arrancar la mañana con Funcional y después usar las duchas para ir directo a la oficina es un 10/10.',
+        claps: 21
+      }
+    ];
+
+    function renderWall() {
+      document.getElementById('wallFeed').innerHTML = wallPosts.map((p, i) => `
+        <div class="wall-post">
+          <div class="wall-post-head">
+            <div class="wall-user-info">
+              <img class="avatar-img avatar-sm" src="${p.avatar}" alt="${p.author}" />
+              <div>
+                <strong>${p.author}</strong>
+                <span>${p.time}</span>
+              </div>
+            </div>
+          </div>
+          <div class="routine-pill">${p.tag}</div>
+          <p>${p.text}</p>
+          <button class="clap-btn" onclick="clapPost(${i})">👏 Motivar (${p.claps})</button>
+        </div>
+      `).join('');
+    }
+
+    function clapPost(idx) {
+      wallPosts[idx].claps += 1;
+      renderWall();
+    }
+
+    function publishWallPost() {
+      const input = document.getElementById('wallInput');
+      const val = input.value.trim();
+      if (!val) return;
+      wallPosts.unshift({
+        author: 'Valentina Morales (Vos)',
+        avatar: PHOTOS.valentina,
+        time: 'Ahora mismo',
+        tag: 'Rutina Compartida · +25 pts',
+        text: val,
+        claps: 1
+      });
+      input.value = '';
+      renderWall();
+    }
+
+    // =========================================================
+    // SECCIÓN 3: RANKING CON FOTOS DE SOCIOS HOMBRES Y MUJERES
+    // =========================================================
+    const rankingDatasets = {
+      mensual: {
+        rank: '#2',
+        points: '1.250 pts',
+        classes: '18 clases',
+        gap: '130 pts',
+        rows: [
+          { pos: 1, name: 'Martín Sosa', avatar: PHOTOS.martin, disc: 'Musculación + Funcional', classes: '22 clases', pts: '1.380 pts', isYou: false },
+          { pos: 2, name: 'Valentina Morales (Vos)', avatar: PHOTOS.valentina, disc: 'Pase Libre · Funcional', classes: '18 clases', pts: '1.250 pts', isYou: true },
+          { pos: 3, name: 'Sofía Peralta', avatar: PHOTOS.sofia, disc: 'Funcional & Musculación', classes: '17 clases', pts: '1.140 pts', isYou: false },
+          { pos: 4, name: 'Facundo Ruiz', avatar: PHOTOS.facundo, disc: 'Linkin Combat · Kick Boxing', classes: '15 clases', pts: '980 pts', isYou: false },
+          { pos: 5, name: 'Lucas Díaz', avatar: PHOTOS.lucas, disc: 'Musculación', classes: '14 clases', pts: '890 pts', isYou: false }
+        ]
+      },
+      anual: {
+        rank: '#2',
+        points: '11.420 pts',
+        classes: '164 clases',
+        gap: '680 pts',
+        rows: [
+          { pos: 1, name: 'Martín Sosa', avatar: PHOTOS.martin, disc: 'Musculación + Funcional', classes: '178 clases', pts: '12.100 pts', isYou: false },
+          { pos: 2, name: 'Valentina Morales (Vos)', avatar: PHOTOS.valentina, disc: 'Pase Libre · Funcional', classes: '164 clases', pts: '11.420 pts', isYou: true },
+          { pos: 3, name: 'Facundo Ruiz', avatar: PHOTOS.facundo, disc: 'Linkin Combat · Kick Boxing', classes: '151 clases', pts: '10.650 pts', isYou: false },
+          { pos: 4, name: 'Sofía Peralta', avatar: PHOTOS.sofia, disc: 'Funcional & Musculación', classes: '142 clases', pts: '9.890 pts', isYou: false },
+          { pos: 5, name: 'Camila Herrera', avatar: PHOTOS.camila, disc: 'Funcional Mañana', classes: '136 clases', pts: '9.340 pts', isYou: false }
+        ]
+      }
+    };
+
+    function setRankingPeriod(period) {
+      document.getElementById('btnMensual').classList.toggle('active', period === 'mensual');
+      document.getElementById('btnAnual').classList.toggle('active', period === 'anual');
+
+      const data = rankingDatasets[period];
+      document.getElementById('kpiRank').textContent = data.rank;
+      document.getElementById('kpiPoints').textContent = data.points;
+      document.getElementById('kpiClasses').textContent = data.classes;
+      document.getElementById('kpiGap').textContent = data.gap;
+
+      const top3 = data.rows.slice(0, 3);
+      const medals = ['🥇', '🥈', '🥉'];
+      document.getElementById('podiumContainer').innerHTML = top3.map((r, i) => `
+        <div class="podium-card ${i === 0 ? 'first' : ''} ${r.isYou ? 'you' : ''}">
+          <div class="podium-avatar-wrap">
+            <img class="avatar-img" src="${r.avatar}" alt="${r.name}" />
+            <span class="medal-badge">${medals[i]}</span>
+          </div>
+          <h4>${r.name}</h4>
+          <div class="pts">${r.pts}</div>
+          <small>${r.classes}</small>
+        </div>
+      `).join('');
+
+      document.getElementById('rankTableBody').innerHTML = data.rows.map(r => `
+        <tr class="${r.isYou ? 'highlight-row' : ''}">
+          <td><strong>#${r.pos}</strong></td>
+          <td>
+            <div class="rank-user-cell">
+              <img class="avatar-img avatar-sm" src="${r.avatar}" alt="${r.name}" />
+              <strong>${r.name}</strong>
+            </div>
+          </td>
+          <td style="color: var(--muted);">${r.disc}</td>
+          <td>${r.classes}</td>
+          <td><strong style="color: var(--lime);">${r.pts}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================
+    // SECCIÓN 4: COMUNIDAD CON FOTOS DE PROFES Y ADMIN
+    // =========================================================
+    const sendersMap = {
+      lucas: {
+        name: 'Profe Lucas Navarro',
+        role: 'Instructor de Sala · Gym Linkin Code',
+        avatar: PHOTOS.profeLucas
+      },
+      admin: {
+        name: 'Administración · Gym Linkin Code',
+        role: 'Buenos Aires · Capital Federal',
+        avatar: PHOTOS.adminLinkin
+      },
+      combate: {
+        name: 'Profe Martín · Linkin Combat',
+        role: 'Kick Boxing & Boxeo',
+        avatar: PHOTOS.profeCombate
+      }
+    };
+
+    const announcements = [
+      {
+        type: 'motivacion',
+        badge: 'Motivación Profe',
+        author: sendersMap.lucas.name,
+        role: sendersMap.lucas.role,
+        avatar: sendersMap.lucas.avatar,
+        time: 'Hoy · 08:00 hs',
+        title: '¡La constancia le gana a la excusa!',
+        text: 'Recordá que nuestros instructores están en sala de 06:00 a 00:00 hs para ayudarte a corregir técnica, ajustar cargas y cumplir tus objetivos de este mes.'
+      },
+      {
+        type: 'promo',
+        badge: 'Beneficio Comunidad',
+        author: sendersMap.admin.name,
+        role: sendersMap.admin.role,
+        avatar: sendersMap.admin.avatar,
+        time: 'Ayer',
+        title: 'Semana Traé a un Amigo a Entrenar',
+        text: 'Durante toda esta semana podés invitar a un amigo o compañero de trabajo a probar una clase de Funcional o Musculación sin cargo.'
+      },
+      {
+        type: 'event',
+        badge: 'Linkin Combat',
+        author: sendersMap.combate.name,
+        role: sendersMap.combate.role,
+        avatar: sendersMap.combate.avatar,
+        time: 'Hace 2 días',
+        title: 'Nuevos turnos de Kick Boxing y Boxeo',
+        text: 'Sumamos horarios de tarde y noche para que nadie se quede afuera. Consultá tu lugar desde la grilla o escribinos por WhatsApp.'
+      }
+    ];
+
+    function renderAnnouncements() {
+      document.getElementById('announcementList').innerHTML = announcements.map(a => `
+        <article class="announce-card ${a.type}">
+          <div class="announce-author-row">
+            <div class="announce-author-info">
+              <img class="avatar-img avatar-md" src="${a.avatar}" alt="${a.author}" />
+              <div>
+                <strong>${a.author}</strong>
+                <span>${a.role} · ${a.time}</span>
+              </div>
+            </div>
+            <span class="announce-badge">${a.badge}</span>
+          </div>
+          <h4>${a.title}</h4>
+          <p>${a.text}</p>
+        </article>
+      `).join('');
+    }
+
+    function toggleAdminComposer() {
+      document.getElementById('adminComposer').classList.toggle('open');
+    }
+
+    function postAdminAnnouncement() {
+      const type = document.getElementById('adminType').value;
+      const senderKey = document.getElementById('adminSenderSelect').value;
+      const msg = document.getElementById('adminMessage').value.trim();
+      if (!msg) return;
+
+      const sender = sendersMap[senderKey];
+      const labels = {
+        motivacion: { badge: 'Mensaje Motivacional', title: '¡A dejarlo todo hoy en el gym!' },
+        promo: { badge: 'Nuevo Beneficio Exclusivo', title: 'Beneficio especial para socios activos' },
+        evento: { badge: 'Convocatoria Especial', title: 'Nueva actividad de la comunidad Linkin' }
+      };
+
+      announcements.unshift({
+        type,
+        badge: labels[type].badge,
+        author: sender.name,
+        role: sender.role,
+        avatar: sender.avatar,
+        time: 'Recién publicado',
+        title: labels[type].title,
+        text: msg
+      });
+
+      document.getElementById('adminMessage').value = '';
+      renderAnnouncements();
+    }
+
+    const eventState = {
+      1: { count: 28, joined: false },
+      2: { count: 19, joined: false }
+    };
+
+    function toggleEventJoin(evId, btn) {
+      const st = eventState[evId];
+      st.joined = !st.joined;
+      st.count += st.joined ? 1 : -1;
+      document.getElementById('evCount' + evId).textContent = `${st.count} socios anotados`;
+      btn.textContent = st.joined ? 'Inscripto ✓' : '¡Me sumo!';
+      btn.classList.toggle('reserved', st.joined);
+    }
+
+    // INICIALIZACIÓN
+    renderClasses();
+    renderRoutine();
+    renderWall();
+    setRankingPeriod('mensual');
+    renderAnnouncements();
+  </script>
+</body>
+</html>
